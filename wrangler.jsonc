@@ -1,0 +1,8 @@
+{
+  // Публикуется папка dist/: содержимое site/ и server/_worker.js рядом с ним (команды в README).
+  "name": "poco-a-poco",
+  "compatibility_date": "2026-08-01",
+  "pages_build_output_dir": "./dist",
+  "d1_databases": [{ "binding": "DB", "database_name": "poco-a-poco", "database_id": "ВСТАВЬ-СВОЙ-ID" }],
+  "ai": { "binding": "AI" }
+}
