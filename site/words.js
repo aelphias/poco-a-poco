@@ -4,7 +4,7 @@ const WORDS_RAW = `
 # Знакомство и вежливость
 hola|привет|¡Hola! ¿Qué tal?|Привет! Как дела?
 buenos días|доброе утро|Buenos días, señora.|Доброе утро, сеньора.
-buenas tardes|добрый день|Buenas tardes, ¿en qué puedo ayudarle?|Добрый день, чем могу помочь?
+buenas tardes|добрый день (после обеда)|Buenas tardes, ¿en qué puedo ayudarle?|Добрый день, чем могу помочь?
 buenas noches|добрый вечер, спокойной ночи|Buenas noches, hasta mañana.|Спокойной ночи, до завтра.
 adiós|до свидания|Adiós, Marta.|До свидания, Марта.
 hasta luego|пока, до скорого|Hasta luego, nos vemos.|Пока, увидимся.

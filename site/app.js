@@ -47,7 +47,9 @@ const voice = () => { const v = synth?.getVoices() || []; return v.find(x => /^e
 const canHear = t => !!VOICE[t] || !!voice();
 const player = new Audio(), packs = {}; player.preload = "auto";
 let stop = () => {}, turn = 0, clip = "", ready = false;
-const load = n => packs[n] ||= fetch(`voice/lesson-${n}.mp3?v=${VOICE_V[n]}`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => packs[n].data = b).catch(e => { delete packs[n]; throw e; });
+/* Если сайт обновился, пока страница открыта, запись на сервере уже другая: вместо чужой фразы просим обновить страницу */
+const sizeOf = n => Math.max(...Object.values(VOICE).filter(x => x[0] === n).map(x => x[1] + x[2]));
+const load = n => packs[n] ||= fetch(`voice/lesson-${n}.mp3?v=${VOICE_V[n]}`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => { if (b.byteLength !== sizeOf(n)) throw Error("old"); return packs[n].data = b; }).catch(e => { delete packs[n]; throw e; });
 const warm = n => { load(n).catch(() => {}); };
 /* iPhone разрешает звук только после касания: на первом нажатии проигрываем тишину тем же плеером */
 document.addEventListener("click", () => {
@@ -69,7 +71,7 @@ async function speak(text) {
     URL.revokeObjectURL(clip); clip = URL.createObjectURL(new Blob([packs[at[0]].data.slice(at[1], at[1] + at[2])], { type: "audio/mpeg" }));
     const end = new Promise(r => { stop = player.onended = player.onerror = r; });
     player.src = clip; await player.play(); await end;
-  } catch (e) { if (me === turn) toast(e?.name === "NotAllowedError" ? "Нажми «Послушать»: браузер не даёт включить звук сам" : "Звук не загрузился. Проверь интернет и нажми ещё раз."); }
+  } catch (e) { if (me === turn) toast(e?.message === "old" ? "Сайт обновился. Обнови страницу, чтобы звук совпадал с текстом." : e?.name === "NotAllowedError" ? "Нажми «Послушать»: браузер не даёт включить звук сам" : "Звук не загрузился. Проверь интернет и нажми ещё раз."); }
 }
 const say = (t, label = "Послушать") => `<button class="quiet" data-say="${esc(t)}">${label}</button>`;
 
@@ -107,7 +109,7 @@ function lesson(i) {
 }
 
 /* Занятие: очередь заданий. Ошибка возвращает задание в конец, но не больше двух раз */
-let ses = null;
+let ses = null, fresh = false;
 function start(i, key) {
   const c = COURSE[i]; let part, it;
   for (const p of parts(c)) { const x = p.items.find(y => y.key === key); if (x) { part = p; it = x; } }
@@ -472,6 +474,7 @@ document.addEventListener("keydown", e => {
   else if (e.key === "Enter" && !e.target.matches("button,a")) { e.preventDefault(); $("next")?.click(); }
 });
 function route() {
+  if (fresh && !(location.hash === "#go" && ses)) return location.reload();
   const h = location.hash.slice(1), m = /^(lesson|talk)-(\d+)$/.exec(h), go = h === "go" && ses;
   if (!go) { stopRec(); playing++; hush(); ses = null; }
   document.body.classList.toggle("playing", !!go);
@@ -482,5 +485,9 @@ function route() {
 }
 addEventListener("hashchange", () => { route(); if (!document.body.classList.contains("playing")) main.focus({ preventScroll: true }); });
 setNick(nick); route(); sync();
-if ("serviceWorker" in navigator && location.protocol === "https:" && !/claude/.test(location.hostname)) navigator.serviceWorker.register("sw.js").catch(() => {});
+if ("serviceWorker" in navigator && location.protocol === "https:" && !/claude/.test(location.hostname)) {
+  /* Новая версия включается сама, как только закончено занятие */
+  if (navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener("controllerchange", () => { fresh = true; if (location.hash === "" || location.hash === "#home") location.reload(); });
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
 }
