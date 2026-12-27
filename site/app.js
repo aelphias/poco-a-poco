@@ -337,13 +337,13 @@ async function dictate() {
 
 /* Аккаунт */
 let door = "login", code = "";
-const pw = (id, l, a) => `<label>${l}<input id="${id}" type="password" autocomplete="${a}" minlength="8" maxlength="100" required></label>`;
+const pw = (id, l, a) => `<label>${l}<input id="${id}" name="${a}" type="password" autocomplete="${a}" autocapitalize="off" autocorrect="off" spellcheck="false" minlength="8" maxlength="100" required></label>`;
 function account() {
-  const nickIn = `<label>Ник<input id="aNick" autocomplete="username" autocapitalize="off" spellcheck="false" minlength="3" maxlength="24" required></label>`;
+  const nickIn = `<label>Ник<input id="aNick" name="username" type="text" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" minlength="3" maxlength="24" required></label>`;
   main.innerHTML = `<div class="wrap page stack">${code ? `<h1>Сохрани код</h1><p>Это единственный способ вернуться, если забудешь пароль. Почту мы не спрашиваем, поэтому письмо прислать не сможем.</p><p class="word small code">${esc(code)}</p><div class="row"><button data-act="copycode">Скопировать код</button><button class="main" data-act="codeok">Код сохранён</button></div>`
-    : nick ? `<h1>${esc(nick)}</h1><p>${synced === "ok" ? "Прогресс сохранён на сервере." : synced ? `Прогресс пока только на этом устройстве: ${esc(synced[0].toLowerCase() + synced.slice(1))}` : "Прогресс сохраняется на сервере после каждого занятия."}</p><div class="row"><button data-act="syncnow">Сохранить сейчас</button><button data-act="logout">Выйти</button></div><h2 class="sec">Удалить аккаунт</h2><p>Ник и прогресс будут стёрты с сервера сразу и навсегда. На этом устройстве прогресс останется.</p><form data-door="remove">${pw("aPass", "Пароль", "current-password")}<div><button>Удалить аккаунт</button></div></form>`
+    : nick ? `<h1>${esc(nick)}</h1><p>${synced === "ok" ? "Прогресс сохранён на сервере." : synced ? `Прогресс пока только на этом устройстве: ${esc(synced[0].toLowerCase() + synced.slice(1))}` : "Прогресс сохраняется на сервере после каждого занятия."}</p><div class="row"><button data-act="syncnow">Сохранить сейчас</button><button data-act="logout">Выйти</button></div><h2 class="sec">Удалить аккаунт</h2><p>Ник и прогресс будут стёрты с сервера сразу и навсегда. На этом устройстве прогресс останется.</p><form data-door="remove" method="post"><input name="username" autocomplete="username" value="${esc(nick)}" readonly hidden>${pw("aPass", "Пароль", "current-password")}<div><button>Удалить аккаунт</button></div></form>`
     : `<h1>${{ login: "Войти", signup: "Создать аккаунт", recover: "Новый пароль" }[door]}</h1><p>${{ login: "Вход нужен, чтобы прогресс был на всех устройствах, и для разговора с программой. Заниматься можно и без него.", signup: "Нужны только ник и пароль. Не бери в ник настоящие имя и фамилию.", recover: "Введи ник, код, который был при регистрации, и новый пароль." }[door]}</p>
-    <form data-door="${door}">${nickIn}${door === "recover" ? `<label>Код восстановления<input id="aCode" autocomplete="off" autocapitalize="characters" required></label>` : ""}${pw("aPass", door === "login" ? "Пароль" : "Пароль, не короче 8 знаков", door === "login" ? "current-password" : "new-password")}${door === "signup" ? `<label class="agree"><input type="checkbox" id="aAgree" required><span>Понимаю, <a href="#privacy">какие данные хранятся</a>, и соглашаюсь с этим</span></label>` : ""}<div><button class="main">${{ login: "Войти", signup: "Создать аккаунт", recover: "Сменить пароль" }[door]}</button></div></form>
+    <form id="f-${door}" data-door="${door}" method="post" action="#account">${nickIn}${door === "recover" ? `<label>Код восстановления<input id="aCode" autocomplete="off" autocapitalize="characters" required></label>` : ""}${pw("aPass", door === "login" ? "Пароль" : "Пароль, не короче 8 знаков", door === "login" ? "current-password" : "new-password")}${door === "signup" ? `<label class="agree"><input type="checkbox" id="aAgree" required><span>Понимаю, <a href="#privacy">какие данные хранятся</a>, и соглашаюсь с этим</span></label>` : ""}<div><button class="main">${{ login: "Войти", signup: "Создать аккаунт", recover: "Сменить пароль" }[door]}</button></div></form>
     <div class="row">${[["login", "У меня есть аккаунт"], ["signup", "Создать аккаунт"], ["recover", "Не помню пароль"]].filter(x => x[0] !== door).map(([d, n]) => `<button class="quiet" data-turn="${d}">${n}</button>`).join("")}</div>`}</div>`;
 }
 async function enter(form) {
@@ -352,7 +352,9 @@ async function enter(form) {
     const key = await stretch(name, $("aPass").value);
     if (how === "remove") { await api("remove", { key }); setNick(""); door = "login"; toast("Аккаунт удалён"); return account(); }
     const o = await api(how, { nick: name, key, code: $("aCode")?.value, agree: $("aAgree")?.checked });
-    code = o.code || ""; setNick(o.nick); account(); await sync();
+    code = o.code || ""; setNick(o.nick);
+    /* Форма исчезает, и меняется запись в истории: по этому iPhone и браузеры понимают, что вход удался, и предлагают сохранить пароль */
+    account(); history.replaceState({ in: 1 }, "", "#account"); await sync();
     if (location.hash === "#account" && !code) account();
   } catch (e) { toast(e.message); b.disabled = false; }
 }
