@@ -8,14 +8,7 @@ Golos Text, `site/fonts/`. SIL Open Font License 1.1, текст в `site/fonts/
 
 ## Озвучка
 
-Файлы `site/voice/*.mp3` созданы синтезом речи [Piper](https://github.com/rhasspy/piper) через [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx). Сами модели в репозиторий не входят.
-
-| Голос | На чём обучен | Лицензия данных |
-| --- | --- | --- |
-| `es_ES-davefx-medium`, основной | записи davefx | CC0 |
-| `es_ES-sharvard-medium`, собеседник | [Sharvard Corpus](https://datashare.ed.ac.uk/handle/10283/574) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
-
-**Ограничение.** Обе модели дообучены на основе английского голоса lessac. Лицензия его исходных записей запрещает коммерческое использование, и нет ясного ответа, действует ли запрет на производные голоса ([обсуждение](https://github.com/rhasspy/piper/discussions/271)). Поэтому считай озвучку пригодной только для некоммерческих проектов. Для коммерческого замени её: `tools/voice.py` запишет все фразы другим голосом.
+Файлы `site/voice/*.mp3` созданы синтезом речи [Supertonic 3](https://github.com/supertone-inc/supertonic) через [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx). Сама модель в репозиторий не входит. Её код под MIT, а модель под лицензией [OpenRAIL-M](https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE), в ней есть список запрещённых применений. Прочитай его перед тем, как использовать озвучку в своём проекте.
 
 ## Модели на сервере
 
